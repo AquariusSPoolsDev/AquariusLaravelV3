@@ -4,7 +4,7 @@
 
 ## Versions
 
-Each version is a git tag on its commit, so any version can be looked up or restored. Before launch: `v3.0.0-beta0` … `v3.0.0-beta3`. The launch is `v3.0.0`. After that, small fixes raise the last number (`v3.0.1`) and new features the middle one (`v3.1.0`).
+Each version is a git tag on its commit, so any version can be looked up or restored. Before launch: `v3.0.0-beta0` … `v3.0.0-beta4`. The launch is `v3.0.0`. After that, small fixes raise the last number (`v3.0.1`) and new features the middle one (`v3.1.0`).
 
 ## Tech Stack
 
@@ -28,6 +28,12 @@ Each version is a git tag on its commit, so any version can be looked up or rest
 | **Swiper.js** | Carousel/slider component |
 
 ## Changelog
+
+### 2026-12-14 — V3.0.0-beta4
+- Showcase gallery: the tag filters work with the keyboard (Tab to a tag, Space to tick it), and screen readers hear them as one named group
+- Menus close with Escape and put the keyboard back on their button; the language list now closes with Escape too
+- Contact form: screen readers hear an error as soon as it appears when you leave a field
+- The MSPA logo on the homepage is a 7 KB WebP (was an 86 KB PNG) and loads only when scrolled near
 
 ### 2026-11-27 — V3.0.0-beta3
 - Pages load faster: header photos load first, the homepage video is 1.0 MB (was 5.3 MB), and gallery tiles use small WebP copies (about 66 KB, was about 674 KB)
