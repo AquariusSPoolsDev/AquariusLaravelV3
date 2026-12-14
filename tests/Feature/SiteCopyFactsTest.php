@@ -7,7 +7,7 @@ use Tests\TestCase;
 
 /**
  * Facts confirmed by the owner on 2026-11-20 stay consistent in both languages: over 1,000 pools,
- * a 5 to 10 year vinyl frame warranty, no unsourced safety claims, and no em dashes in site copy.
+ * a 5 year vinyl frame warranty (set 2026-12-14), no unsourced safety claims, and no em dashes in site copy.
  */
 class SiteCopyFactsTest extends TestCase
 {
@@ -79,9 +79,48 @@ class SiteCopyFactsTest extends TestCase
         $en = $this->strings('en_MY');
         $ms = $this->strings('ms_MY');
 
-        $this->assertStringContainsString('5 to 10 year warranty', $en['vinyl_pool_subtitle_heading']);
-        $this->assertStringContainsString('Jaminan 5 hingga 10 tahun', $ms['vinyl_pool_subtitle_heading']);
+        foreach (['our_pools_vinyl_overview', 'table_vinyl_body_8', 'vinyl_pool_subtitle_heading', 'vinyl_pool_meta_description', 'vinyl_pool_body'] as $key) {
+            $this->assertStringContainsString('5 year warranty', $en[$key], "en {$key}");
+            $this->assertStringContainsString('jaminan 5 tahun', $ms[$key], "ms {$key}");
+            $this->assertStringNotContainsString('5 to 10', $en[$key], "en {$key}");
+            $this->assertStringNotContainsString('5 hingga 10', $ms[$key], "ms {$key}");
+        }
         $this->assertStringContainsString('over 1,000 pools', $en['trust_body']);
         $this->assertStringContainsString('lebih 1,000 kolam', $ms['trust_body']);
+    }
+
+    public function test_vinyl_frames_are_stainless_steel_and_heater_is_optional(): void
+    {
+        $en = $this->strings('en_MY');
+        $ms = $this->strings('ms_MY');
+
+        $this->assertStringContainsString('stainless steel walls', $en['vinyl_pool_step_5_description']);
+        $this->assertStringContainsString('keluli tahan karat', $ms['vinyl_pool_step_5_description']);
+        $this->assertStringContainsString('Stainless Steel', $en['cf_step_2_input_steelstructure']);
+        $this->assertStringContainsString('Keluli Tahan Karat', $ms['cf_step_2_input_steelstructure']);
+        $this->assertStringContainsString('heater is optional', $en['vinyl_pool_step_4_description']);
+        $this->assertStringContainsString('salt chlorinator', $en['vinyl_pool_step_4_description']);
+        $this->assertStringContainsString('Pemanas adalah pilihan', $ms['vinyl_pool_step_4_description']);
+        $this->assertStringContainsString('pengklorin garam', $ms['vinyl_pool_step_4_description']);
+    }
+
+    public function test_vinyl_maintenance_emptying_and_faq_sizes_do_not_contradict(): void
+    {
+        $en = $this->strings('en_MY');
+        $ms = $this->strings('ms_MY');
+
+        $this->assertSame('Low - Medium.', $en['table_vinyl_body_5']);
+        $this->assertSame('Low.', $en['table_fibreglass_body_5']);
+        $this->assertSame('Rendah - Sederhana.', $ms['table_vinyl_body_5']);
+        $this->assertSame('Rendah.', $ms['table_fibreglass_body_5']);
+
+        $this->assertStringNotContainsString('Cannot be emptied', $en['table_vinyl_body_9']);
+        $this->assertStringNotContainsString('Tidak boleh dikosongkan', $ms['table_vinyl_body_9']);
+
+        $this->assertStringNotContainsString('Every pool is custom built', $en['faq_popular_pool_size_answer_1']);
+        $this->assertStringContainsString('Vinyl and fibreglass pools come in set sizes', $en['faq_popular_pool_size_answer_1']);
+        $this->assertStringContainsString('Kolam vinil dan gentian kaca datang dalam saiz yang tetap', $ms['faq_popular_pool_size_answer_1']);
+        $this->assertStringContainsString('salt chlorinator', $en['faq_kind_maintenance_answer_steps_4_detail']);
+        $this->assertStringContainsString('pengklorin garam', $ms['faq_kind_maintenance_answer_steps_4_detail']);
     }
 }
