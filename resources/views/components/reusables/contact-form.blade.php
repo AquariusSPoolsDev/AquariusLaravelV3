@@ -26,6 +26,9 @@
         <input type="text" name="website" tabindex="-1" autocomplete="off">
     </div>
 
+    {{-- Screen readers hear an error that appears when a field is left or changed (contact-form.js announce()) --}}
+    <div x-ref="announcer" class="sr-only" aria-live="polite"></div>
+
     {{-- Submitting overlay --}}
     <div x-show="submitting" x-cloak class="flex flex-col items-center justify-center gap-3 py-10 text-center">
         <svg class="animate-spin size-10 text-primary-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -56,7 +59,7 @@
                 {{ __('strings.cf_step_1_email_input') }} <span class="text-error-300" aria-hidden="true">*</span>
             </label>
             <input type="email" id="cust_email" name="cust_email" value="{{ old('cust_email') }}"
-                autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="80" @error('cust_email') aria-invalid="true" aria-describedby="cust_email-error" @enderror
+                autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" @error('cust_email') aria-invalid="true" aria-describedby="cust_email-error" @enderror
                 x-bind:aria-invalid="hasError('cust_email') ? 'true' : null"
                 x-bind:aria-describedby="hasError('cust_email') ? 'cust_email-error' : null"
                 class="form-input"
@@ -128,7 +131,7 @@
                     x-bind:required="interest === 'Others (Please Specify)'"
                     x-bind:aria-invalid="hasError('cust_interest_other') ? 'true' : null"
                     x-bind:aria-describedby="hasError('cust_interest_other') ? 'cust_interest_other-error' : null"
-                    x-effect="if (interest !== 'Others (Please Specify)') delete errors.cust_interest_other"
+                    x-effect="if (interest !== 'Others (Please Specify)') clearError('cust_interest_other')"
                     value="{{ old('cust_interest_other') }}"
                     class="form-input"
                     placeholder="{{ __('strings.cf_others_placeholder') }}" />

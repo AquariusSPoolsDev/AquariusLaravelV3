@@ -1,1 +1,2 @@
-<input type="text" id="search-input" placeholder="{{__('strings.showcase_search_placeholder')}}" class="form-input">
+<input type="search" id="search-input" placeholder="{{__('strings.showcase_search_placeholder')}}" class="form-input"
+    autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">

@@ -24,7 +24,11 @@
                 </div>
 
                 <div class="mt-8 pt-8 border-t border-neutral-200 flex items-center gap-4">
-                    <img src="{{ asset('assets/images/homepage/mspa-logo.png') }}" alt="Logo of Malaysian Swimming Pool Association" class="h-14 w-auto shrink-0">
+                    {{-- 168px WebP covers the 56px display on 3x screens; width/height reserve its space while it lazy-loads --}}
+                    <picture class="shrink-0">
+                        <source srcset="{{ asset('assets/images/homepage/mspa-logo.webp') }}" type="image/webp">
+                        <img loading="lazy" decoding="async" width="56" height="56" src="{{ asset('assets/images/homepage/mspa-logo.png') }}" alt="Logo of Malaysian Swimming Pool Association" class="size-14">
+                    </picture>
                     <p class="text-neutral-600">{{__('strings.trust_member_of')}}
                         <span class="block font-semibold text-neutral-900">Malaysian Swimming Pool Association</span>
                     </p>

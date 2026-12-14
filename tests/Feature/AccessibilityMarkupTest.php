@@ -126,4 +126,29 @@ class AccessibilityMarkupTest extends TestCase
 
         $this->assertDoesNotMatchRegularExpression('/<img[^>]*\stitle="/', $html);
     }
+
+    public function test_showcase_filters_are_a_named_search_group_that_keyboards_can_reach(): void
+    {
+        $html = $this->get('/en/showcase')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<search>', $html);
+        $this->assertMatchesRegularExpression('/<input type="search" id="search-input"/', $html);
+        $this->assertMatchesRegularExpression('/<fieldset class="mb-4">\s*<legend[^>]*>'.preg_quote(e(__('strings.showcase_search_filter_tag_title')), '/').'<\/legend>/', $html);
+
+        // The desktop tag boxes are visually hidden, never display:none, so Tab still reaches them
+        $this->assertDoesNotMatchRegularExpression('/class="tag-checkbox hidden"/', $html);
+        if (str_contains($html, 'tag-checkbox')) {
+            $this->assertStringContainsString('class="tag-checkbox sr-only"', $html);
+        }
+    }
+
+    public function test_mspa_logo_is_a_small_lazy_webp_with_its_size_reserved(): void
+    {
+        $html = $this->get('/en')->assertOk()->getContent();
+
+        $this->assertStringContainsString('assets/images/homepage/mspa-logo.webp', $html);
+        $this->assertMatchesRegularExpression('/<img loading="lazy" decoding="async" width="56" height="56" src="[^"]*mspa-logo\.png"/', $html);
+        $this->assertFileExists(public_path('assets/images/homepage/mspa-logo.webp'));
+        $this->assertLessThan(20_000, filesize(public_path('assets/images/homepage/mspa-logo.webp')));
+    }
 }

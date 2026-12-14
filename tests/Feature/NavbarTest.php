@@ -135,4 +135,30 @@ class NavbarTest extends TestCase
         $this->assertStringContainsString('(dibuka di tab baharu)', $nav);
         $this->assertStringContainsString(url('/ms/contact-us').'#showpool', $nav);
     }
+
+    public function test_menu_buttons_name_the_lists_they_open_and_escape_returns_focus(): void
+    {
+        $html = $this->get('/en')->assertOk()->getContent();
+
+        $this->assertStringContainsString('aria-controls="site-nav"', $html);
+        $this->assertStringContainsString('id="site-nav"', $html);
+        $this->assertStringContainsString('aria-controls="nav-group-0"', $html);
+        $this->assertStringContainsString('id="nav-group-0"', $html);
+        $this->assertStringContainsString('aria-controls="lang-menu"', $html);
+        $this->assertStringContainsString('id="lang-menu"', $html);
+        $this->assertSame(
+            substr_count($html, 'class="nav-dropdown"') + 1,
+            substr_count($html, '$refs.trigger.focus()'),
+            'Escape on each dropdown and on the language list returns focus to its button'
+        );
+        $this->assertStringContainsString('$refs.menuButton.focus()', $html);
+    }
+
+    public function test_language_links_are_marked_with_their_language(): void
+    {
+        $html = $this->get('/en')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('#hreflang="en" lang="en"[^>]*>\s*.*English#s', $html);
+        $this->assertMatchesRegularExpression('#hreflang="ms" lang="ms"[^>]*>\s*.*Melayu#s', $html);
+    }
 }

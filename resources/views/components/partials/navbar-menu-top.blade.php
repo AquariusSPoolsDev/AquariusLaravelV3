@@ -1,7 +1,7 @@
 {{-- HEADER --}}
 <header class="z-99999 fixed top-0 w-full" x-data="{ mobileOpen: false, isDesktop: window.innerWidth >= 1024 }"
     x-effect="document.body.style.overflow = (mobileOpen && window.innerWidth < 1024) ? 'hidden' : ''"
-    @keydown.escape.window="mobileOpen = false">
+    @keydown.escape.window="if (mobileOpen) { const hadFocus = $refs.siteNav.contains(document.activeElement); mobileOpen = false; if (hadFocus) $refs.menuButton.focus() }">
     {{-- NAVBAR ROW WITH NAVIGATION --}}
     <div class="aquarius-navbar-main">
         <nav class="aquarius-navbar-container" aria-label="{{ __('strings.navbar_main_label') }}">
@@ -15,21 +15,22 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 256 256" fill="currentColor"><path d="M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.56l20.78-24.71c.2-.25.39-.5.57-.76a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46Z"/></svg>
                 </a> --}}
                 {{-- HAMBURGER BTN --}}
-                <button type="button" class="navbar-btn-close"
+                <button type="button" class="navbar-btn-close" x-ref="menuButton"
                     :aria-expanded="mobileOpen"
+                    aria-controls="site-nav"
                     aria-label="Toggle navigation"
                     @click="mobileOpen = !mobileOpen">
 
-                    <svg x-show="!mobileOpen" class="shrink-0" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"></path></svg>
+                    <svg x-show="!mobileOpen" aria-hidden="true" class="shrink-0" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"></path></svg>
 
-                    <svg x-show="mobileOpen" class="shrink-0" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg>
+                    <svg x-show="mobileOpen" aria-hidden="true" class="shrink-0" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg>
                     <span class="sr-only">Toggle navigation</span>
                 </button>
                 {{-- HAMBURGER BTN --}}
             </div>
 
             {{-- NAVIGATION --}}
-            <div class="aquarius-navbar-nav"
+            <div class="aquarius-navbar-nav" id="site-nav" x-ref="siteNav"
                 x-show="mobileOpen || isDesktop"
                 x-transition:enter="slide-in-top"
                 x-cloak
@@ -84,9 +85,13 @@
                                     @endphp
 
                                     @if ($visibleLinks !== [] || isset($group['external']))
-                                    <div class="nav-dropdown" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
-                                        <button type="button" class="nav-dropdown-btn {{ $isGroupActive ? 'nav-link-active' : '' }}"
+                                    {{-- Escape closes the open list and puts focus back on its button (focus would be lost on a hidden link);
+                                         stopPropagation keeps the header's Escape from also closing the mobile menu --}}
+                                    <div class="nav-dropdown" x-data="{ open: false }" @click.outside="open = false"
+                                        @keydown.escape="if (open) { $event.stopPropagation(); open = false; $refs.trigger.focus() }">
+                                        <button type="button" class="nav-dropdown-btn {{ $isGroupActive ? 'nav-link-active' : '' }}" x-ref="trigger"
                                             :aria-expanded="open"
+                                            aria-controls="nav-group-{{ $loop->index }}"
                                             @click="open = !open">
                                             {{ $group['label'] }}
                                             <svg class="nav-dropdown-chevron"
@@ -95,7 +100,7 @@
                                                 viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path></svg>
                                         </button>
 
-                                        <div class="nav-dropdown-menu" x-show="open" x-cloak>
+                                        <div class="nav-dropdown-menu" id="nav-group-{{ $loop->index }}" x-show="open" x-cloak>
                                             <div class="py-1 space-y-0.5">
                                                 @foreach ($visibleLinks as [$page, $href, $label, $routes])
                                                     @php $isActive = in_array($currentRoute, $routes, true); @endphp
@@ -150,9 +155,11 @@
                                 $msUrl = preg_replace('#^/(en|ms)(/|$)#', '/ms$2', $currentPath) . $qs;
                                 $isMs = app()->getLocale() === 'ms_MY';
                             @endphp
-                            <div class="aquarius-lang-select" x-data="{ open: false }" @click.outside="open = false">
-                                <button type="button" class="aquarius-lang-select-btn"
+                            <div class="aquarius-lang-select" x-data="{ open: false }" @click.outside="open = false"
+                                @keydown.escape="if (open) { $event.stopPropagation(); open = false; $refs.trigger.focus() }">
+                                <button type="button" class="aquarius-lang-select-btn" x-ref="trigger"
                                     :aria-expanded="open"
+                                    aria-controls="lang-menu"
                                     @click="open = !open">
 
                                     <x-reusables.flag-icons :lang="app()->getLocale()" class="inline-block" />
@@ -165,16 +172,16 @@
                                         <span class="hidden lg:block">MS</span>
                                     @endif
 
-                                    <svg class="size-4 transition-transform duration-200" :class="open ? 'rotate-180' : ''" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path></svg>
+                                    <svg class="size-4 transition-transform duration-200" aria-hidden="true" :class="open ? 'rotate-180' : ''" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path></svg>
                                 </button>
 
-                                <div x-show="open" x-cloak class="aquarius-lang-select-dropdown"
-                                   >
+                                <div x-show="open" x-cloak id="lang-menu" class="aquarius-lang-select-dropdown">
                                     <div class="lang-select-dropdown-card">
-                                        <a href="{{ $enUrl }}" class="aquarius-lang-select-item" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'language_switch',language:'en'})">
+                                        {{-- lang/hreflang: each name is read in its own language, and the link says which language it opens --}}
+                                        <a href="{{ $enUrl }}" hreflang="en" lang="en" class="aquarius-lang-select-item" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'language_switch',language:'en'})">
                                             <x-reusables.flag-icons lang="en_MY" /> <span class="text-neutral-500">EN</span> English
                                         </a>
-                                        <a href="{{ $msUrl }}" class="aquarius-lang-select-item" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'language_switch',language:'ms'})">
+                                        <a href="{{ $msUrl }}" hreflang="ms" lang="ms" class="aquarius-lang-select-item" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'language_switch',language:'ms'})">
                                             <x-reusables.flag-icons lang="ms_MY" /> <span class="text-neutral-500">MS</span> Melayu
                                         </a>
                                     </div>

@@ -41,27 +41,30 @@ $headerSubtitle = 'showcase_subtitle_heading';
 
 <div id="gallery-container" class="image-gallery-container">
     <div class="flex flex-col">
-        {{-- SEARCH INPUT --}}
-        <div class="mb-4">
-            <label for="search-input" class="font-semibold text-neutral-900 block mb-1.5">{{__('strings.showcase_search_input_title')}}</label>
-            @include('components.image-gallery.01-search-input')
-        </div>
+        {{-- Search box, tag filters and reset form one search landmark --}}
+        <search>
+            {{-- SEARCH INPUT --}}
+            <div class="mb-4">
+                <label for="search-input" class="font-semibold text-neutral-900 block mb-1.5">{{__('strings.showcase_search_input_title')}}</label>
+                @include('components.image-gallery.01-search-input')
+            </div>
 
-        {{-- TAGS --}}
-        <div class="mb-4">
-            <label class="font-semibold text-neutral-900 block mb-1.5">{{__('strings.showcase_search_filter_tag_title')}}</label>
+            {{-- TAGS: the legend names the group of tag checkboxes --}}
+            <fieldset class="mb-4">
+                <legend class="font-semibold text-neutral-900 block mb-1.5">{{__('strings.showcase_search_filter_tag_title')}}</legend>
 
-            {{-- USE THIS IN SMALLER VIEWPORT --}}
-            @include('components.image-gallery.02-tags-small')
+                {{-- USE THIS IN SMALLER VIEWPORT --}}
+                @include('components.image-gallery.02-tags-small')
 
-            {{-- USE THIS IN LARGER VIEWPORT --}}
-            @include('components.image-gallery.03-tags-large')
-        </div>
+                {{-- USE THIS IN LARGER VIEWPORT --}}
+                @include('components.image-gallery.03-tags-large')
+            </fieldset>
 
-        {{-- RESET BUTTON --}}
-        <div class="mb-4">
-            @include('components.image-gallery.04-reset-btn')
-        </div>
+            {{-- RESET BUTTON --}}
+            <div class="mb-4">
+                @include('components.image-gallery.04-reset-btn')
+            </div>
+        </search>
 
         {{-- LOADING INDICATOR --}}
         @include('components.image-gallery.05-loading')

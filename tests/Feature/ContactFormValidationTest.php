@@ -50,6 +50,16 @@ class ContactFormValidationTest extends TestCase
         $this->assertStringNotContainsString('field is required', $html);
     }
 
+    public function test_errors_shown_on_leaving_a_field_have_one_polite_live_region(): void
+    {
+        $html = $this->get('/en/contact-us')->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, 'x-ref="announcer"'));
+        $this->assertStringContainsString('<div x-ref="announcer" class="sr-only" aria-live="polite"></div>', $html);
+        $this->assertStringContainsString("clearError('cust_interest_other')", $html);
+        $this->assertMatchesRegularExpression('/id="cust_email"[^>]*autocorrect="off"/s', $html);
+    }
+
     public function test_error_messages_wait_hidden_until_there_is_a_problem(): void
     {
         $html = $this->get('/en/contact-us')->assertOk()->getContent();
